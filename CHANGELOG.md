@@ -2,6 +2,10 @@
 
 All notable changes to NiusBurner. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.6.2
+
+Preserve Windows launcher arguments and exit status. Align Python and Arduino platform versions and identify compile-only programmers.
+
 ## 0.6.1 — 2026-09-05
 
 Bench release. A PIC16 could be compiled, programmed and verified, and then
