@@ -64,7 +64,7 @@ def _cmd_boards(args: argparse.Namespace) -> int:
         mark = "experimental" if board.experimental else ""
         print(
             f"  {board.id:{width}}  {flash:6}  {board.programmer:16}  "
-            f"{mark:12}  {board.note}"
+            f"{'upload' if board.flashable else 'compile only':12}  {mark:12}  {board.note}"
         )
     print("\ncompile + flash:  python -m niusburner upload <sketch> --board at89s52 --yes")
     print("peripherals:      python -m niusburner boards --features")

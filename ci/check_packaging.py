@@ -14,6 +14,12 @@ import tomllib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 config = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+sys.path.insert(0, str(ROOT))
+import niusburner
+
+if config["project"]["version"] != niusburner.__version__:
+    sys.exit("Python package and CLI versions differ")
+
 patterns = config["tool"]["setuptools"]["package-data"]["niusburner"]
 root = ROOT / "niusburner"
 
