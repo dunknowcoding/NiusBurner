@@ -26,17 +26,23 @@ class HostLauncherTest(unittest.TestCase):
                             fixture / "nb_host.bat")
             (fixture / "nb_host.py").write_text(
                 "import sys\n"
-                "assert sys.argv[2:] == ['sample ! literal']\n"
+                "assert sys.argv[2:] == ['sample ! literal'], repr(sys.argv)\n"
                 "raise SystemExit(int(sys.argv[1]))\n", encoding="ascii")
             configured = fixture / "python.path"
-            cmd = [os.environ["COMSPEC"], "/d", "/v:off", "/c"]
+            comspec = os.environ["COMSPEC"]
             env = dict(os.environ, ERRORLEVEL="243", NB_PY="bad-python.exe")
 
             def run(code, run_env=env):
+                # The Windows argv serializer uses C-runtime quoting. cmd.exe
+                # interprets its /c payload differently, so pass it verbatim;
+                # /s strips the payload's outer quotes, not the argument's.
+                command = (
+                    f'"{comspec}" /d /v:off /s /c '
+                    f'"nb_host.bat {code} "sample ! literal""'
+                )
                 return subprocess.run(
-                    cmd + [f'nb_host.bat {code} "sample ! literal"'],
-                    cwd=fixture, env=run_env, capture_output=True, text=True,
-                    timeout=30, check=False)
+                    command, executable=comspec, cwd=fixture, env=run_env,
+                    capture_output=True, text=True, timeout=30, check=False)
 
             def assert_roundtrip(run_env=env):
                 for code in (0, 37):
